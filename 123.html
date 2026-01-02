@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Master Quest | 邁向900分</title>
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --success: #2ECC71;
+            --bg: #F0F2F5;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* 遊戲容器 */
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 頭部資訊列 */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .score-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+        }
+
+        /* 主題選擇區 */
+        .theme-selector {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .theme-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .theme-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        /* 遊戲區域 (預設隱藏) */
+        .game-area {
+            display: none;
+            padding: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .timer {
+            text-align: right;
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f0f0ff;
+        }
+
+        .option-btn.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        /* 結果頁面 */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            color: var(--primary);
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        /* 900分專區標籤 */
+        .tag-high-level {
+            background: #FFD700;
+            color: #333;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <div>TOEIC Master Quest</div>
+        <div class="stats">
+            <span class="score-badge">Score: <span id="score">0</span></span>
+        </div>
+    </div>
+
+    <div class="theme-selector" id="theme-screen">
+        <h2>Choose Your Challenge</h2>
+        <p>Select a topic to start your path to 900+</p>
+        <br>
+        <button class="theme-btn" onclick="startGame('Business')">🏢 Business & Meetings</button>
+        <button class="theme-btn" onclick="startGame('Travel')">✈️ Travel & Aviation</button>
+        <button class="theme-btn" onclick="startGame('Personnel')">👥 HR & Personnel</button>
+    </div>
+
+    <div class="game-area" id="game-screen">
+        <div class="timer">Time: <span id="timer">15</span>s</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div class="question-card" id="question-text">
+            Loading...
+        </div>
+
+        <div class="options-grid" id="options-container">
+            </div>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+        <h2>Mission Complete!</h2>
+        <p>Your projected TOEIC Score Range:</p>
+        <div class="result-score" id="final-score">0</div>
+        <p id="feedback-text">Keep practicing!</p>
+        <br>
+        <button class="restart-btn" onclick="resetGame()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    // 模擬 TOEIC 900分等級的題庫 (實際上應從後端資料庫獲取)
+    const db = {
+        'Business': [
+            {
+                q: "The board of directors _____ the proposal unanimously after a lengthy discussion.",
+                options: ["approved", "approving", "approval", "approves"],
+                answer: 0,
+                explanation: "這是過去式動詞的需求。句子描述過去發生的動作。"
+            },
+            {
+                q: "Ms. Lee asked that the marketing report _____ submitted by Friday noon.",
+                options: ["is", "be", "was", "been"],
+                answer: 1,
+                explanation: "高階文法：假設語氣 (Subjunctive)。ask/demand/insist that + S + (should) + V原型。"
+            },
+            {
+                q: "Despite the economic downturn, the company's profits have remained _____ stable.",
+                options: ["remark", "remarkable", "remarkably", "remarked"],
+                answer: 2,
+                explanation: "詞性題。修飾形容詞 stable 需要用副詞 remarkably。"
+            }
+        ],
+        'Travel': [
+            {
+                q: "Passengers are required to _____ their seatbelts until the aircraft comes to a complete stop.",
+                options: ["fasten", "fastening", "fastened", "fastens"],
+                answer: 0,
+                explanation: "Be required to + V原型。"
+            },
+            {
+                q: "The itinerary includes a _____ tour of the historic district.",
+                options: ["guide", "guided", "guidance", "guiding"],
+                answer: 1,
+                explanation: "分詞形容詞。被導覽的行程 = guided tour。"
+            }
+        ],
+        'Personnel': [
+            {
+                q: "Candidates must possess _____ communication skills and a strong work ethic.",
+                options: ["exceptional", "exception", "except", "exceptionally"],
+                answer: 0,
+                explanation: "修飾名詞 skills 需要形容詞 exceptional (傑出的)。"
+            }
+        ]
+    };
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let timeLeft = 15;
+    let timerInterval;
+    let isAnswering = false;
+
+    // 開始遊戲
+    function startGame(theme) {
+        // 初始化狀態
+        currentQuestions = [...db[theme]]; // 簡單複製陣列
+        // 隨機打亂題目 (Fisher-Yates Shuffle)
+        for (let i = currentQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+        }
+        
+        currentIndex = 0;
+        score = 0;
+        document.getElementById('score').innerText = score;
+        
+        // 切換畫面
+        document.getElementById('theme-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+
+        loadQuestion();
+    }
+
+    // 載入題目
+    function loadQuestion() {
+        if (currentIndex >= currentQuestions.length) {
+            endGame();
+            return;
+        }
+
+        const qData = currentQuestions[currentIndex];
+        const qEl = document.getElementById('question-text');
+        const optsEl = document.getElementById('options-container');
+
+        // 重置 UI
+        qEl.innerHTML = `<span class="tag-high-level">TOEIC 900</span> ${qData.q}`;
+        optsEl.innerHTML = '';
+        isAnswering = false;
+
+        // 產生選項按鈕
+        qData.options.forEach((opt, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optsEl.appendChild(btn);
+        });
+
+        // 更新進度條
+        const progress = ((currentIndex) / currentQuestions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        // 重置計時器
+        resetTimer();
+    }
+
+    // 計時器邏輯
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 15; // 每題15秒 (模擬快速反應)
+        document.getElementById('timer').innerText = timeLeft;
+        document.getElementById('timer').style.color = 'var(--secondary)';
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if (timeLeft <= 5) {
+                document.getElementById('timer').style.color = 'red';
+            }
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    // 檢查答案
+    function checkAnswer(selectedIndex, btnElement) {
+        if (isAnswering) return;
+        isAnswering = true;
+        clearInterval(timerInterval);
+
+        const correctIndex = currentQuestions[currentIndex].answer;
+
+        if (selectedIndex === correctIndex) {
+            btnElement.classList.add('correct');
+            score += 10 + Math.ceil(timeLeft / 2); // 基礎分 + 時間獎勵
+            document.getElementById('score').innerText = score;
+        } else {
+            btnElement.classList.add('wrong');
+            // 顯示正確答案
+            const options = document.getElementById('options-container').children;
+            options[correctIndex].classList.add('correct');
+        }
+
+        // 延遲進入下一題
+        setTimeout(() => {
+            currentIndex++;
+            loadQuestion();
+        }, 1500);
+    }
+
+    // 超時處理
+    function handleTimeOut() {
+        isAnswering = true;
+        const correctIndex = currentQuestions[currentIndex].answer;
+        const options = document.getElementById('options-container').children;
+        options[correctIndex].classList.add('correct'); // 顯示正確答案
+
+        setTimeout(() => {
+            currentIndex++;
+            loadQuestion();
+        }, 2000);
+    }
+
+    // 遊戲結束
+    function endGame() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+
+        const finalScoreEl = document.getElementById('final-score');
+        const feedbackEl = document.getElementById('feedback-text');
+
+        // 簡單的分數計算模擬
+        // 假設每題滿分大約對應的分數段
+        let toeicScore = 400 + (score * 5); 
+        if(toeicScore > 990) toeicScore = 990;
+
+        finalScoreEl.innerText = toeicScore;
+
+        if (toeicScore >= 900) {
+            feedbackEl.innerText = "🏆 Amazing! You are a Gold Certificate Master!";
+        } else if (toeicScore >= 750) {
+            feedbackEl.innerText = "🥈 Great job! You are getting close to the top!";
+        } else {
+            feedbackEl.innerText = "💪 Keep practicing to improve your score!";
+        }
+    }
+
+    // 重置
+    function resetGame() {
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('theme-screen').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
